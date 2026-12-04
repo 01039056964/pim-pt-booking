@@ -7,10 +7,10 @@
 <meta name="keywords" content="PIM PT, 마산 PT, 교방동 PT, 마산 재활, 창원 재활운동, 선수재활, 어깨 재활, 마산 헬스">
 <link rel="canonical" href="https://01039056964.github.io/pim-pt-booking/">
 <meta property="og:title" content="PIM PT | 마산 교방동 선수재활 · 어깨 재활 · 헬스 재활운동">
-<meta property="og:description" content="선수재활 60분 6만원 · 어깨 재활 각도 30분 4만원 · 창원 마산 교방동 PIM PT 온라인 예약">
+<meta property="og:description" content="선수재활 50분 6만원 · 어깨 재활 각도 30분 4만원 · 창원 마산 교방동 PIM PT 온라인 예약">
 <meta property="og:url" content="https://01039056964.github.io/pim-pt-booking/">
 <title>PIM PT | 마산 교방동 선수재활 · 어깨 재활 · 헬스 재활운동</title>
-<meta name="description" content="창원시 마산합포구 교방동 511 1층 108호 PIM PT. 선수재활(60분 6만원), 어깨 재활 각도(30분 4만원) 온라인 예약. 마산 헬스·재활운동 전문.">
+<meta name="description" content="창원시 마산합포구 교방동 511 1층 108호 PIM PT. 선수재활(50분 6만원), 어깨 재활 각도(30분 4만원) 온라인 예약. 마산 헬스·재활운동 전문.">
 <meta name="theme-color" content="#F5EFE6">
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -489,7 +489,7 @@ var NOTICE_TEXT=[
 ].join('\n');
 
 var SV={
-  rehab:{n:'선수재활', m:60, price:60000, desc:'60분 · 스포츠 재활'},
+  rehab:{n:'선수재활', m:50, price:60000, desc:'50분 · 스포츠 재활'},
   shoulder:{n:'어깨 재활 각도', m:30, price:40000, desc:'30분 · 어깨 가동범위'}
 };
 var KIND_LABEL={first:'첫방문', again:'재방문', pass:'회원권'};
@@ -676,7 +676,7 @@ function renderCalendar(){
 
   var first=new Date(vm.getFullYear(),vm.getMonth(),1);
   var dim=new Date(vm.getFullYear(),vm.getMonth()+1,0).getDate();
-  var dur=svc?SV[svc].m:60;
+  var dur=svc?SV[svc].m:50;
   var todayStr=ymd(TD);
   var html='';
   WD.split('').forEach(function(w,i){
