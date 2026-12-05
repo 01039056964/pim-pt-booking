@@ -119,6 +119,7 @@ button.submit{width:100%;border:0;border-radius:14px;padding:17px;font:inherit;f
   background:var(--ink);color:var(--lime);cursor:pointer;letter-spacing:-.01em}
 button.submit:active{transform:translateY(1px)}
 button.submit[disabled]{opacity:.6}
+.tiny{font-size:11.5px;color:var(--muted);margin:6px 0 0}
 .hint{font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0}
 .err{color:var(--danger);font-size:12.5px;margin:-8px 0 12px;display:none}
 
@@ -234,13 +235,44 @@ button.submit[disabled]{opacity:.6}
         <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel">
       </div>
       <div class="field">
-        <label>희망 시간대</label>
-        <div class="seg" id="whenSeg">
-          <label><input type="radio" name="when" value="평일 오전" checked><span>평일 오전</span></label>
-          <label><input type="radio" name="when" value="평일 오후"><span>평일 오후</span></label>
-          <label><input type="radio" name="when" value="평일 저녁"><span>평일 저녁</span></label>
-          <label><input type="radio" name="when" value="주말"><span>주말</span></label>
-        </div>
+        <label for="when">희망 시간 <span class="req">*</span></label>
+        <select id="when" name="when">
+          <option value="">시간을 선택해 주세요</option>
+          <option value="06:00">06:00</option>
+          <option value="06:30">06:30</option>
+          <option value="07:00">07:00</option>
+          <option value="07:30">07:30</option>
+          <option value="08:00">08:00</option>
+          <option value="08:30">08:30</option>
+          <option value="09:00">09:00</option>
+          <option value="09:30">09:30</option>
+          <option value="10:00">10:00</option>
+          <option value="10:30">10:30</option>
+          <option value="11:00">11:00</option>
+          <option value="11:30">11:30</option>
+          <option value="12:00">12:00</option>
+          <option value="12:30">12:30</option>
+          <option value="13:00">13:00</option>
+          <option value="13:30">13:30</option>
+          <option value="14:00">14:00</option>
+          <option value="14:30">14:30</option>
+          <option value="15:00">15:00</option>
+          <option value="15:30">15:30</option>
+          <option value="16:00">16:00</option>
+          <option value="16:30">16:30</option>
+          <option value="17:00">17:00</option>
+          <option value="17:30">17:30</option>
+          <option value="18:00">18:00</option>
+          <option value="18:30">18:30</option>
+          <option value="19:00">19:00</option>
+          <option value="19:30">19:30</option>
+          <option value="20:00">20:00</option>
+          <option value="20:30">20:30</option>
+          <option value="21:00">21:00</option>
+          <option value="21:30">21:30</option>
+          <option value="22:00">22:00</option>
+        </select>
+        <p class="tiny">운영시간 06:00 ~ 22:00 · 30분 간격</p>
       </div>
       <div class="field">
         <label for="area">불편한 부위</label>
@@ -284,7 +316,7 @@ button.submit[disabled]{opacity:.6}
     <div class="line"><b>주소</b><span>창원시 마산합포구 교방동 511, 1층 108호</span></div>
     <div class="line"><b>문의</b><span><a href="tel:01039056964">010-3905-6964</a> (문자·전화)</span></div>
     <div class="line"><b>상호</b><span>PIM PT (사업자 상호: 핌피티)</span></div>
-    <div class="line"><b>운영</b><span>100% 예약제 · 평일 10:00–22:00 · 주말 예약 조율</span></div>
+    <div class="line"><b>운영</b><span>100% 예약제 · 매일 06:00–22:00 (30분 단위)</span></div>
     <p class="note">체험은 1인 1회, 하루 2팀까지만 받습니다. 당일 취소나 노쇼가 반복되면 다음 예약이 제한될 수 있어요. 통증이 심하거나 최근 수술하셨다면 신청 전에 꼭 문자로 알려 주세요.</p>
     <div class="foot">© PIM PT · 마산 교방동 어깨·선수 재활</div>
   </div>
@@ -372,16 +404,19 @@ button.submit[disabled]{opacity:.6}
     var name = document.getElementById('name').value.trim();
     var phone = document.getElementById('phone').value.trim();
     var agree = document.getElementById('agree').checked;
-    if(!name || phone.replace(/\D/g,'').length < 9 || !agree){
+    var timeVal = document.getElementById('when').value;
+    if(!name || phone.replace(/\D/g,'').length < 9 || !timeVal || !agree){
       err.style.display = 'block';
-      err.textContent = (!agree && name && phone) ? '동의 체크를 해 주세요.' : '이름과 연락처를 확인해 주세요.';
+      if(!timeVal) err.textContent = '희망 시간을 선택해 주세요.';
+      else if(!agree) err.textContent = '동의 체크를 해 주세요.';
+      else err.textContent = '이름과 연락처를 확인해 주세요.';
       return;
     }
     err.style.display = 'none';
-    var whenEl = form.querySelector('input[name=when]:checked');
+    var whenEl = document.getElementById('when');
     var s = {
       name: name, phone: phone, prog: prog,
-      when: whenEl ? whenEl.value : '상관없음',
+      when: whenEl && whenEl.value ? whenEl.value : '미정',
       area: document.getElementById('area').value,
       memo: document.getElementById('memo').value.trim(),
       at: Date.now()
