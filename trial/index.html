@@ -166,7 +166,7 @@ button.submit[disabled]{opacity:.6}
       <p>선수 출신 트레이너가 1:1로 봅니다. 회전근개부터 오십견까지.</p>
       <div class="chips">
         <div class="chip">1:1 전담</div>
-        <div class="chip">재활 전문</div>
+        <div class="chip">선수재활</div>
         <div class="chip">첫 방문 체험</div>
       </div>
     </div>
@@ -192,6 +192,14 @@ button.submit[disabled]{opacity:.6}
         <div>
           <h3>어깨 통증·각도 관리 30분</h3>
           <p>가동범위·통증 각도 확인 후 어깨와 견갑골 운동</p>
+        </div>
+        <div class="price"><del>40,000원</del><br><b>0원</b></div>
+      </div>
+      <div class="prog" data-prog="선수재활 30분 체험">
+        <div class="dot"></div>
+        <div>
+          <h3>선수재활 30분</h3>
+          <p>부상 이력·동작 확인 후 단계별 재활 운동</p>
         </div>
         <div class="price"><del>40,000원</del><br><b>0원</b></div>
       </div>
@@ -260,7 +268,7 @@ button.submit[disabled]{opacity:.6}
     <div class="done" id="done">
       <div class="mark">✓</div>
       <h3 id="doneTitle">마지막 한 단계만 남았어요</h3>
-      <p id="doneMsg">아래 문자 버튼을 누르면 신청 내용이 문자로 채워집니다.<br>그대로 보내 주시면 대표가 바로 확인합니다.</p>
+      <p id="doneMsg">문자 앱이 자동으로 열리고 신청 내용이 채워집니다.<br>그대로 <b>전송</b>만 눌러 주시면 대표가 바로 확인합니다.</p>
       <div class="summary" id="summary"></div>
       <div class="btns">
         <a class="btn primary" id="smsBtn" href="sms:01039056964">문자로 예약 신청하기</a>
@@ -398,6 +406,11 @@ button.submit[disabled]{opacity:.6}
     var done = document.getElementById('done');
     done.style.display = 'block';
     done.scrollIntoView({behavior:'smooth', block:'center'});
+
+    // 신청 즉시 문자 앱으로 넘겨 대표에게 바로 발송되게 한다 (전송 버튼만 누르면 됨)
+    setTimeout(function(){
+      try{ window.location.href = smsHref(lastText); }catch(e){}
+    }, 350);
   });
 
   document.getElementById('again').addEventListener('click', function(){
