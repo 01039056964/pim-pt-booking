@@ -86,7 +86,8 @@ section{padding:30px 22px 6px}
 .prog .price del{color:var(--muted)}
 
 /* photo row */
-.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 22px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 22px 4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+.strip::-webkit-scrollbar{display:none;height:0}
 .strip img{flex:0 0 46%;height:190px;object-fit:cover;border-radius:14px;scroll-snap-align:start}
 
 /* steps */
