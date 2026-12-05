@@ -252,6 +252,21 @@ textarea.inp{resize:vertical;min-height:52px}
 .foot .eyebrow{display:block;font-size:10.5px;margin-bottom:6px}
 .foot p{margin:0}
 
+/* admin gate */
+.modal{position:fixed;inset:0;background:rgba(20,17,12,.55);display:flex;align-items:center;justify-content:center;padding:24px;z-index:80}
+.modal[hidden]{display:none}
+.modal-box{background:#fffdf8;border-radius:18px;padding:22px 20px;width:100%;max-width:320px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.modal-box h3{margin:0 0 6px;font-size:17px;color:#1e1b16}
+.modal-box p{margin:0 0 14px;font-size:13px;color:#7c7568;line-height:1.5}
+.modal-box input{width:100%;padding:13px;border-radius:11px;border:1px solid #ddd5c6;background:#fff;font-size:19px;text-align:center;letter-spacing:.32em;color:#1e1b16}
+.modal-btns{display:flex;gap:8px;margin-top:14px}
+.modal-btns button{flex:1;padding:12px;border-radius:11px;border:0;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+#pinOk{background:#1e1b16;color:#f6f1e7}
+#pinCancel{background:#efe9dd;color:#3a342a}
+.pinerr{color:#b4462f;font-size:12px;margin:10px 0 0}
+.adminline{margin:14px 0 0}
+#adminLink{background:none;border:0;color:#a29a89;font-size:12px;text-decoration:underline;padding:6px;cursor:pointer;font:inherit;font-size:12px}
+
 /* admin */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;padding:16px 12px}
 .stats div{display:flex;flex-direction:column;gap:1px}
@@ -307,7 +322,7 @@ textarea.inp{resize:vertical;min-height:52px}
 
   <nav class="tabs" aria-label="화면 전환">
     <button type="button" data-tab="book" aria-pressed="true">예약하기</button>
-    <button type="button" data-tab="admin" aria-pressed="false">관리자</button>
+    <button type="button" data-tab="admin" aria-pressed="false" hidden>관리자</button>
   </nav>
 
   <header class="top">
@@ -406,6 +421,7 @@ textarea.inp{resize:vertical;min-height:52px}
       <span class="eyebrow">Thank you</span>
       <p id="footNote">예약 문의와 일정 변경은 매장으로 연락 주세요.</p>
       <a class="tel" id="footTel" href="#" hidden></a>
+      <p class="adminline"><button type="button" id="adminLink">관리자</button></p>
     </footer>
   </main>
 
@@ -457,6 +473,19 @@ textarea.inp{resize:vertical;min-height:52px}
       </div>
     </section>
   </main>
+
+  <div class="modal" id="pinModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+      <h3 id="pinTitle">관리자 확인</h3>
+      <p>관리자 비밀번호를 입력하세요.</p>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+      <div class="modal-btns">
+        <button type="button" id="pinCancel">취소</button>
+        <button type="button" id="pinOk">확인</button>
+      </div>
+      <p class="pinerr" id="pinErr" hidden>비밀번호가 맞지 않습니다.</p>
+    </div>
+  </div>
 
 </div>
 
@@ -1034,7 +1063,18 @@ function renderBlockGrid(){
   });
   $('blkGrid').innerHTML=html;
 }
+function adminUnlocked(){ try{ return sessionStorage.getItem('pim.admin')==='1'; }catch(e){ return false; } }
+function b64(x){ try{ return btoa(x); }catch(e){ return ''; } }
+var ADMIN_PIN_B64='MDAyMQ==';
+function askPin(){
+  var m=$('pinModal'); if(!m) return;
+  m.hidden=false;
+  var i=$('pinInput'); i.value=''; $('pinErr').hidden=true;
+  setTimeout(function(){ i.focus(); }, 60);
+}
+function closePin(){ var m=$('pinModal'); if(m) m.hidden=true; }
 function setTab(next){
+  if(next==='admin' && !adminUnlocked()){ askPin(); return; }
   tab=next;
   document.querySelectorAll('[data-tab]').forEach(function(b){
     b.setAttribute('aria-pressed', String(b.dataset.tab===tab));
@@ -1050,6 +1090,31 @@ function setTab(next){
   }
   window.scrollTo({top:0});
 }
+
+/* ── 관리자 잠금 ───────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', function(){
+  var link=document.getElementById('adminLink');
+  if(link) link.addEventListener('click', function(){
+    if(adminUnlocked()) setTab('admin'); else askPin();
+  });
+  var ok=document.getElementById('pinOk');
+  var cancel=document.getElementById('pinCancel');
+  var input=document.getElementById('pinInput');
+  if(ok) ok.addEventListener('click', function(){
+    var v=(input.value||'').trim();
+    if(b64(v)===ADMIN_PIN_B64){
+      try{ sessionStorage.setItem('pim.admin','1'); }catch(e){}
+      closePin(); setTab('admin');
+    }else{
+      document.getElementById('pinErr').hidden=false;
+      input.value=''; input.focus();
+    }
+  });
+  if(cancel) cancel.addEventListener('click', function(){ closePin(); });
+  if(input) input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); if(ok) ok.click(); } });
+  var modal=document.getElementById('pinModal');
+  if(modal) modal.addEventListener('click', function(e){ if(e.target===modal) closePin(); });
+});
 
 /* ── 매장 정보 반영 ─────────────────────────────────────── */
 function renderLocation(){
