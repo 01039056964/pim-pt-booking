@@ -347,7 +347,7 @@ textarea.inp{resize:vertical;min-height:52px}
             <div class="legend">
               <span><i></i>예약 가능</span>
               <span><b>마감</b> 예약 마감</span>
-              <span id="legendRule">10:00 ~ 20:00 · 30분 단위</span>
+              <span id="legendRule">06:00 ~ 22:00 · 30분 단위</span>
             </div>
             <div id="slotBox"></div>
           </div>
@@ -451,7 +451,7 @@ textarea.inp{resize:vertical;min-height:52px}
         </div>
         <div class="field">
           <label for="setLast">마지막 예약 시간 (시)</label>
-          <input class="inp" id="setLast" type="number" inputmode="numeric" min="10" max="22" step="1">
+          <input class="inp" id="setLast" type="number" inputmode="numeric" min="6" max="22" step="1">
         </div>
         <p class="hint">입력한 내용은 오시는 길·문의 영역과 예약 가능 시간에 바로 반영돼요.</p>
       </div>
@@ -467,7 +467,7 @@ textarea.inp{resize:vertical;min-height:52px}
 /* ── 기본 정보 ───────────────────────────────────────────── */
 var BANK_NO='207-01-6643-0001';
 var BANK_HOLDER='헬스업';
-var DEF={shop:'PIM PT', addr:'창원시 마산합포구 교방동 511, 1층 108호', phone:'010-3905-6964', last:20};
+var DEF={shop:'PIM PT', addr:'창원시 마산합포구 교방동 511, 1층 108호', phone:'010-3905-6964', last:22};
 
 var NOTICE_TEXT=[
 '🔸 선입금 후 예약이 확정돼요',
@@ -555,7 +555,7 @@ function loadSettings(){
       SET={ shop:('shop' in o)?(o.shop||DEF.shop):DEF.shop,
             addr:('addr' in o)?(o.addr||''):DEF.addr,
             phone:('phone' in o)?(o.phone||''):DEF.phone,
-            last:(+o.last>=10 && +o.last<=22)?+o.last:DEF.last };
+            last:(+o.last>=6 && +o.last<=22)?+o.last:DEF.last };
     }
   }catch(e){}
 }
@@ -589,9 +589,9 @@ function blockedKeysFor(dateStr){
 
 /* ── 스케줄 규칙 ────────────────────────────────────────── */
 function timesFor(ds){
-  var last=SET.last||20;
+  var last=SET.last||22;
   var out=[];
-  for(var h=10;h<=last;h++){
+  for(var h=6;h<=last;h++){
     out.push(p2(h)+':00');
     if(h!==last) out.push(p2(h)+':30');
   }
@@ -672,7 +672,7 @@ function renderCalendar(){
   $('mLabel').textContent=vm.getFullYear()+'. '+p2(vm.getMonth()+1);
   $('mPrev').disabled=(vm.getFullYear()===TD.getFullYear() && vm.getMonth()===TD.getMonth());
   $('mNext').disabled=(new Date(vm.getFullYear(),vm.getMonth()+1,1) > MAXD);
-  $('legendRule').textContent='10:00 ~ '+(SET.last||20)+':00 · 30분 단위';
+  $('legendRule').textContent='06:00 ~ '+(SET.last||22)+':00 · 30분 단위';
 
   var first=new Date(vm.getFullYear(),vm.getMonth(),1);
   var dim=new Date(vm.getFullYear(),vm.getMonth()+1,0).getDate();
@@ -728,7 +728,7 @@ function renderSlots(){
   });
   box.innerHTML='<div class="slot-head"><b>'+korDate(date)+'</b><span>'+SV[svc].n+' '+dur+'분 기준</span></div>'
               + '<div class="slots">'+html+'</div>'
-              + '<p class="hint" style="margin-top:10px">마지막 예약은 '+(SET.last||20)+':00이에요.</p>';
+              + '<p class="hint" style="margin-top:10px">마지막 예약은 '+(SET.last||22)+':00이에요.</p>';
 }
 
 /* ── 신청 요약 ──────────────────────────────────────────── */
@@ -1008,7 +1008,7 @@ function renderBlockGrid(){
   if(inp.value!==adminDate) inp.value=adminDate;
   inp.min=ymd(new Date());
   inp.max=ymd(new Date(Date.now()+HORIZON*864e5));
-  $('blkWhen').textContent=korDate(adminDate)+' · 10:00 ~ '+(SET.last||20)+':00';
+  $('blkWhen').textContent=korDate(adminDate)+' · 06:00 ~ '+(SET.last||22)+':00';
   var list=timesFor(adminDate);
   var blocked={};
   blockedKeysFor(adminDate).forEach(function(t){blocked[t]=1;});
@@ -1232,7 +1232,7 @@ $('setPhone').addEventListener('blur', function(){
 });
 $('setLast').addEventListener('change', function(){
   var v=+this.value;
-  SET.last=(v>=10 && v<=22)?Math.round(v):20;
+  SET.last=(v>=6 && v<=22)?Math.round(v):22;
   this.value=SET.last;
   saveSettings();
   if(date && time && (!svc || startState(date,time,SV[svc].m)!=='ok')) time=null;
