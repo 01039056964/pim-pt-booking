@@ -175,7 +175,7 @@ button.submit[disabled]{opacity:.6}
   <div class="offer">
     <div>
       <b>체험수업 0원</b>
-      <small>정상가 60,000원 · 이번 주 10명 한정</small>
+      <small>정상가 40,000원 · 이번 주 10명 한정</small>
     </div>
     <div class="stamp">체험<br>무료</div>
   </div>
@@ -187,21 +187,13 @@ button.submit[disabled]{opacity:.6}
     </div>
     <p class="lede">운동부터 시키지 않습니다. 어깨가 어디서 막히는지 먼저 확인하고, 그 자리에서 맞는 운동을 골라 함께 해봅니다.</p>
     <div class="progs" id="progs">
-      <div class="prog on" data-prog="어깨 재활 30분 체험">
+      <div class="prog on" data-prog="어깨 통증·각도 관리 30분 체험">
         <div class="dot"></div>
         <div>
-          <h3>어깨 재활 30분</h3>
-          <p>가동범위·통증 패턴 확인 후 어깨와 견갑골 운동</p>
+          <h3>어깨 통증·각도 관리 30분</h3>
+          <p>가동범위·통증 각도 확인 후 어깨와 견갑골 운동</p>
         </div>
         <div class="price"><del>40,000원</del><br><b>0원</b></div>
-      </div>
-      <div class="prog" data-prog="선수·재활 컨디셔닝 50분 체험">
-        <div class="dot"></div>
-        <div>
-          <h3>선수·재활 컨디셔닝 50분</h3>
-          <p>부상 이력 확인 후 단계별 재활·컨디셔닝 설계</p>
-        </div>
-        <div class="price"><del>60,000원</del><br><b>0원</b></div>
       </div>
     </div>
   </section>
@@ -271,7 +263,7 @@ button.submit[disabled]{opacity:.6}
       <p id="doneMsg">아래 문자 버튼을 누르면 신청 내용이 문자로 채워집니다.<br>그대로 보내 주시면 대표가 바로 확인합니다.</p>
       <div class="summary" id="summary"></div>
       <div class="btns">
-        <a class="btn primary" id="smsBtn" href="sms:01039056964">문자로 신청 내용 보내기</a>
+        <a class="btn primary" id="smsBtn" href="sms:01039056964">문자로 예약 신청하기</a>
         <a class="btn ghost" href="tel:01039056964">010-3905-6964 로 전화</a>
         <button class="btn ghost" type="button" id="again">다시 신청하기</button>
       </div>
@@ -311,7 +303,7 @@ button.submit[disabled]{opacity:.6}
   var OWNER = '01039056964';
   var OWNER_PRETTY = '010-3905-6964';
 
-  var prog = '어깨 재활 30분 체험';
+  var prog = '어깨 통증·각도 관리 30분 체험';
   var progs = document.querySelectorAll('.prog');
   progs.forEach(function(el){
     el.addEventListener('click', function(){
@@ -343,15 +335,15 @@ button.submit[disabled]{opacity:.6}
 
   function smsText(s){
     var lines = [
-      '[PIM PT 체험신청]',
-      '이름: ' + s.name,
-      '연락처: ' + s.phone,
-      '프로그램: ' + s.prog,
+      '[PIM PT 체험 예약 신청]',
+      '성함: ' + s.name,
+      '신청인 전화번호: ' + s.phone,
+      '프로그램: ' + s.prog + ' (체험 0원)',
       '희망 시간: ' + s.when,
       '불편한 부위: ' + s.area
     ];
-    if(s.memo) lines.push('메모: ' + s.memo);
-    lines.push('(' + fmt(s.at) + ' 웹 신청)');
+    if(s.memo) lines.push('요청 사항: ' + s.memo);
+    lines.push('신청 시각: ' + fmt(s.at) + ' (웹 신청)');
     return lines.join('\n');
   }
   function fmt(ts){
@@ -400,7 +392,7 @@ button.submit[disabled]{opacity:.6}
     lastText = smsText(s);
     var smsBtn = document.getElementById('smsBtn');
     smsBtn.setAttribute('href', smsHref(lastText));
-    smsBtn.textContent = '문자로 신청 내용 보내기 (' + OWNER_PRETTY + ')';
+    smsBtn.textContent = '문자로 예약 신청하기 (' + OWNER_PRETTY + ')';
 
     form.style.display = 'none';
     var done = document.getElementById('done');
@@ -411,7 +403,7 @@ button.submit[disabled]{opacity:.6}
   document.getElementById('again').addEventListener('click', function(){
     form.reset();
     progs.forEach(function(p, i){ p.classList.toggle('on', i===0); });
-    prog = '어깨 재활 30분 체험';
+    prog = '어깨 통증·각도 관리 30분 체험';
     document.getElementById('done').style.display = 'none';
     form.style.display = 'block';
     document.getElementById('name').focus();
