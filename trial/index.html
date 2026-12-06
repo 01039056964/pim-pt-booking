@@ -104,7 +104,7 @@ section{padding:30px 22px 6px}
 label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
 label .req{color:#e0574a}
 .field{margin-bottom:16px}
-input[type=text],input[type=tel],textarea,select{
+input[type=text],input[type=tel],input[type=date],textarea,select{
   width:100%;font:inherit;font-size:15px;padding:12px 13px;border-radius:11px;
   border:1px solid var(--line);background:var(--paper);color:var(--text);appearance:none}
 input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
@@ -236,6 +236,10 @@ button.submit[disabled]{opacity:.6}
         <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel">
       </div>
       <div class="field">
+        <label for="date">희망 날짜 <span class="req">*</span></label>
+        <input type="date" id="date" name="date">
+      </div>
+      <div class="field">
         <label for="when">희망 시간 <span class="req">*</span></label>
         <select id="when" name="when">
           <option value="">시간을 선택해 주세요</option>
@@ -357,12 +361,24 @@ button.submit[disabled]{opacity:.6}
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
+  var dateEl = document.getElementById('date');
+  function todayYMD(){
+    var d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function initDate(){
+    var t = todayYMD();
+    dateEl.min = t;
+    if(!dateEl.value) dateEl.value = t;
+  }
+  initDate();
+
   function sendToForm(s){
     try{
       var body = new URLSearchParams();
       body.append(FORM.f.type, '체험 신청 (0원)');
       body.append(FORM.f.prog, s.prog);
-      body.append(FORM.f.date, '미정 (체험 희망: ' + s.when + ')');
+      body.append(FORM.f.date, s.date);
       body.append(FORM.f.when, s.when);
       body.append(FORM.f.name, s.name);
       body.append(FORM.f.sex, '미입력');
@@ -380,6 +396,7 @@ button.submit[disabled]{opacity:.6}
       '성함: ' + s.name,
       '신청인 전화번호: ' + s.phone,
       '프로그램: ' + s.prog + ' (체험 0원)',
+      '희망 날짜: ' + s.date,
       '희망 시간: ' + s.when,
       '불편한 부위: ' + s.area
     ];
@@ -405,10 +422,12 @@ button.submit[disabled]{opacity:.6}
     var name = document.getElementById('name').value.trim();
     var phone = document.getElementById('phone').value.trim();
     var agree = document.getElementById('agree').checked;
+    var dateVal = dateEl.value;
     var timeVal = document.getElementById('when').value;
-    if(!name || phone.replace(/\D/g,'').length < 9 || !timeVal || !agree){
+    if(!name || phone.replace(/\D/g,'').length < 9 || !dateVal || !timeVal || !agree){
       err.style.display = 'block';
-      if(!timeVal) err.textContent = '희망 시간을 선택해 주세요.';
+      if(!dateVal) err.textContent = '희망 날짜를 선택해 주세요.';
+      else if(!timeVal) err.textContent = '희망 시간을 선택해 주세요.';
       else if(!agree) err.textContent = '동의 체크를 해 주세요.';
       else err.textContent = '이름과 연락처를 확인해 주세요.';
       return;
@@ -417,6 +436,7 @@ button.submit[disabled]{opacity:.6}
     var whenEl = document.getElementById('when');
     var s = {
       name: name, phone: phone, prog: prog,
+      date: dateVal,
       when: whenEl && whenEl.value ? whenEl.value : '미정',
       area: document.getElementById('area').value,
       memo: document.getElementById('memo').value.trim(),
@@ -429,6 +449,7 @@ button.submit[disabled]{opacity:.6}
       '<div><span>이름</span><span>'+esc(s.name)+'</span></div>'+
       '<div><span>연락처</span><span>'+esc(s.phone)+'</span></div>'+
       '<div><span>프로그램</span><span>'+esc(s.prog)+'</span></div>'+
+      '<div><span>희망 날짜</span><span>'+esc(s.date)+'</span></div>'+
       '<div><span>희망 시간</span><span>'+esc(s.when)+'</span></div>'+
       '<div><span>불편한 부위</span><span>'+esc(s.area)+'</span></div>'+
       (s.memo ? '<div><span>메모</span><span>'+esc(s.memo)+'</span></div>' : '');
@@ -451,6 +472,7 @@ button.submit[disabled]{opacity:.6}
 
   document.getElementById('again').addEventListener('click', function(){
     form.reset();
+    initDate();
     progs.forEach(function(p, i){ p.classList.toggle('on', i===0); });
     prog = '어깨 통증·각도 관리 30분 체험';
     document.getElementById('done').style.display = 'none';
