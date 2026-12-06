@@ -238,6 +238,7 @@ button.submit[disabled]{opacity:.6}
       <div class="field">
         <label for="date">희망 날짜 <span class="req">*</span></label>
         <input type="date" id="date" name="date">
+        <p class="tiny">당일 체험은 마감 · 내일 이후 날짜부터 신청 가능</p>
       </div>
       <div class="field">
         <label for="when">희망 시간 <span class="req">*</span></label>
@@ -346,14 +347,15 @@ button.submit[disabled]{opacity:.6}
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
   var dateEl = document.getElementById('date');
-  function todayYMD(){
+  function tomorrowYMD(){
     var d = new Date();
+    d.setDate(d.getDate() + 1);
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   }
   function initDate(){
-    var t = todayYMD();
+    var t = tomorrowYMD();
     dateEl.min = t;
-    if(!dateEl.value) dateEl.value = t;
+    if(!dateEl.value || dateEl.value < t) dateEl.value = t;
   }
   initDate();
 
@@ -408,9 +410,10 @@ button.submit[disabled]{opacity:.6}
     var agree = document.getElementById('agree').checked;
     var dateVal = dateEl.value;
     var timeVal = document.getElementById('when').value;
-    if(!name || phone.replace(/\D/g,'').length < 9 || !dateVal || !timeVal || !agree){
+    if(!name || phone.replace(/\D/g,'').length < 9 || !dateVal || dateVal < dateEl.min || !timeVal || !agree){
       err.style.display = 'block';
       if(!dateVal) err.textContent = '희망 날짜를 선택해 주세요.';
+      else if(dateVal < dateEl.min) err.textContent = '당일 체험은 마감되었습니다. 내일 이후 날짜를 선택해 주세요.';
       else if(!timeVal) err.textContent = '희망 시간을 선택해 주세요.';
       else if(!agree) err.textContent = '동의 체크를 해 주세요.';
       else err.textContent = '이름과 연락처를 확인해 주세요.';
