@@ -362,7 +362,7 @@ textarea.inp{resize:vertical;min-height:52px}
             <div class="legend">
               <span><i></i>예약 가능</span>
               <span><b>마감</b> 예약 마감</span>
-              <span id="legendRule">06:00 ~ 22:00 · 30분 단위</span>
+              <span id="legendRule">06:00 ~ 22:00 · 1시간 단위</span>
             </div>
             <div id="slotBox"></div>
           </div>
@@ -622,7 +622,6 @@ function timesFor(ds){
   var out=[];
   for(var h=6;h<=last;h++){
     out.push(p2(h)+':00');
-    if(h!==last) out.push(p2(h)+':30');
   }
   return out;
 }
@@ -638,7 +637,7 @@ function busyIntervals(ds){
   });
   blockedKeysFor(ds).forEach(function(t){
     var s=toMin(t);
-    out.push([s, s+30]);
+    out.push([s, s+60]);
   });
   return out;
 }
@@ -650,7 +649,7 @@ function startState(ds,t,dur){
   var i=list.indexOf(t);
   if(i<0) return 'past';
   if(isToday(ds) && toMin(t) < nowMin()+CUT) return 'past';
-  var need=Math.round(dur/30);
+  var need=Math.max(1, Math.ceil(dur/60));
   if(i+need>list.length) return 'short';
   var a=toMin(t), b=a+dur+PREP, busy=busyIntervals(ds);
   for(var k=0;k<busy.length;k++){
@@ -701,7 +700,7 @@ function renderCalendar(){
   $('mLabel').textContent=vm.getFullYear()+'. '+p2(vm.getMonth()+1);
   $('mPrev').disabled=(vm.getFullYear()===TD.getFullYear() && vm.getMonth()===TD.getMonth());
   $('mNext').disabled=(new Date(vm.getFullYear(),vm.getMonth()+1,1) > MAXD);
-  $('legendRule').textContent='06:00 ~ '+(SET.last||22)+':00 · 30분 단위';
+  $('legendRule').textContent='06:00 ~ '+(SET.last||22)+':00 · 1시간 단위';
 
   var first=new Date(vm.getFullYear(),vm.getMonth(),1);
   var dim=new Date(vm.getFullYear(),vm.getMonth()+1,0).getDate();
