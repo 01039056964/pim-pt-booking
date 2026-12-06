@@ -23,18 +23,18 @@
 <link rel="image_src" href="https://01039056964.github.io/pim-pt-booking/trial/hero.jpg">
 <style>
 :root{
-  --ink:#101418; --ink-2:#1b2127; --paper:#f4f5f1; --card:#ffffff;
+  --ink:#101418; --ink-2:#1b2127; --text:#101418; --paper:#f4f5f1; --card:#ffffff;
   --line:#e2e4dd; --muted:#6b7268; --lime:#c8f24e; --lime-deep:#9fd21c;
   --danger:#c0392b;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --ink:#0b0e11; --ink-2:#161b20; --paper:#0e1114; --card:#171c21;
-         --line:#262d34; --muted:#98a0a8; --lime:#c8f24e; }
+  :root{ --ink:#0b0e11; --ink-2:#161b20; --text:#ffffff; --paper:#0e1114; --card:#171c21;
+         --line:#262d34; --muted:#98a0a8; --lime:#c8f24e; color-scheme:dark; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  background:var(--paper); color:var(--ink);
+  background:var(--paper); color:var(--text);
   font-family:Pretendard,system-ui,-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased; line-height:1.65;
 }
@@ -106,12 +106,13 @@ label .req{color:#e0574a}
 .field{margin-bottom:16px}
 input[type=text],input[type=tel],textarea,select{
   width:100%;font:inherit;font-size:15px;padding:12px 13px;border-radius:11px;
-  border:1px solid var(--line);background:var(--paper);color:var(--ink);appearance:none}
+  border:1px solid var(--line);background:var(--paper);color:var(--text);appearance:none}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 textarea{min-height:74px;resize:vertical}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--lime-deep);box-shadow:0 0 0 3px rgba(159,210,28,.22)}
 .seg{display:flex;flex-wrap:wrap;gap:7px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg span{font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.seg span{font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--text);cursor:pointer}
 .seg input:checked + span{background:var(--ink);color:var(--lime);border-color:var(--ink)}
 .consent{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.5;margin:2px 0 16px}
 .consent input{margin-top:3px;width:17px;height:17px;accent-color:var(--lime-deep)}
