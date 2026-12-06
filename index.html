@@ -429,7 +429,7 @@ textarea.inp{resize:vertical;min-height:52px}
     <section class="sec">
       <h2 class="sec-h"><small>Admin</small><span>예약 현황</span></h2>
       <div class="panel stats" id="adminStats"></div>
-      <p class="hint">이 화면은 이 기기에 저장된 예약만 보여요. (아래 관리 기능은 브라우저 localStorage에 저장됩니다)</p>
+      <p class="hint">이 기기 저장 내역과 온라인 접수(구글 시트 연동)를 함께 보여 드려요.</p>
       <a class="formlink" id="formLink" href="https://docs.google.com/forms/d/1f0IPRNlj5ZKspX5G0ihR3F_xXgjALllhixIn7KEIqhs/edit#responses" target="_blank" rel="noopener noreferrer">📋 Google 폼/시트에서 접수 내역 보기<small>원장님 계정으로 로그인하면 응답 시트가 열려요</small></a>
     </section>
 
@@ -575,6 +575,68 @@ var store={
 var KEY_BK='pim.bookings.v1';
 var KEY_BL='pim.blocked.v1';
 var KEY_SET='pim.settings.v1';
+var KEY_RSTAT='pim.remoteStatus.v1';
+var SHEET_GVIZ='https://docs.google.com/spreadsheets/d/1sWay5FcuXV5l1ESspJCoNEuJsyc_zNO6iX7CLItPk0g/gviz/tq?tqx=out:json';
+var REMOTE_BK=[];
+
+function isYMD(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''));}
+function readRStat(){try{var o=JSON.parse(store.get(KEY_RSTAT)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+function setRemoteStatus(id,st){var o=readRStat();o[id]=st;store.set(KEY_RSTAT,JSON.stringify(o));}
+function mapSvcKey(s){
+  s=String(s||'');
+  if(SV[s]) return s;
+  if(s.indexOf('선수')>=0 && s.indexOf('50')>=0) return 'athlete50';
+  if(s.indexOf('선수')>=0) return 'athlete30';
+  if(s.indexOf('어깨')>=0) return 'shoulder30';
+  return '';
+}
+function mapKindKey(s){
+  s=String(s||'');
+  if(KIND_LABEL[s]) return s;
+  if(s.indexOf('첫방문')>=0) return 'first';
+  if(s.indexOf('재방문')>=0) return 'revisit';
+  if(s.indexOf('회원권')>=0) return 'pass';
+  return s;
+}
+function fetchRemoteBookings(cb){
+  try{
+    fetch(SHEET_GVIZ+'&_='+Date.now()).then(function(r){return r.text();}).then(function(txt){
+      var m=txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
+      if(!m) return;
+      var j=JSON.parse(m[1]);
+      var rows=(j.table&&j.table.rows)||[];
+      var out=[];
+      for(var i=0;i<rows.length;i++){
+        var c=rows[i].c||[];
+        var val=function(idx){return (c[idx]&&c[idx].v!=null)?String(c[idx].v):'';};
+        var id=val(0), nm=val(2);
+        if(!id || id==='id' || !nm) continue;
+        var svcRaw=val(6), kindRaw=val(5), priceRaw=val(9);
+        var priceNum=parseInt(priceRaw.replace(/\D/g,''),10);
+        out.push({
+          id:id,
+          remote:true,
+          createdAtStr:val(1),
+          name:nm,
+          phone:val(3),
+          sex:(val(4).indexOf('여')>=0?'여':(val(4).indexOf('남')>=0?'남':'')),
+          kind:mapKindKey(kindRaw),
+          kindText:kindRaw,
+          svc:mapSvcKey(svcRaw),
+          svcText:svcRaw,
+          date:val(7),
+          time:val(8),
+          price:isNaN(priceNum)?0:priceNum,
+          priceText:priceRaw,
+          memo:val(10),
+          status:val(11)||'pending'
+        });
+      }
+      REMOTE_BK=out;
+      if(cb) cb();
+    }).catch(function(){});
+  }catch(e){}
+}
 
 var SET={shop:DEF.shop, addr:DEF.addr, phone:DEF.phone, last:DEF.last};
 function loadSettings(){
@@ -600,7 +662,20 @@ function syncBookings(){
     if(b && b.status==='pending' && b.createdAt && now-b.createdAt>HOLD){ b.status='expired'; b.expiredAt=now; ch=true; }
   });
   if(ch) writeBookings(a);
-  return a;
+  var rstat=readRStat(), seen={}, out=a.slice();
+  a.forEach(function(b){
+    if(b){ seen[b.id]=1; seen[(b.name||'')+'|'+(b.date||'')+'|'+(b.time||'')]=1; }
+  });
+  REMOTE_BK.forEach(function(rb){
+    if(!rb) return;
+    var st=rstat[rb.id]||rb.status||'pending';
+    if(st==='deleted') return;
+    var key=(rb.name||'')+'|'+(rb.date||'')+'|'+(rb.time||'');
+    if(seen[rb.id]||seen[key]) return;
+    var copy=Object.assign({}, rb, {status:st});
+    out.push(copy);
+  });
+  return out;
 }
 function activeBookings(){
   return syncBookings().filter(function(b){
@@ -630,7 +705,7 @@ function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes();}
 function busyIntervals(ds){
   var out=[];
   activeBookings().forEach(function(b){
-    if(b.date!==ds) return;
+    if(b.date!==ds || !isYMD(b.date) || !/^\d{2}:\d{2}$/.test(b.time||'')) return;
     var v=SV[b.svc]; if(!v) return;
     var s=toMin(b.time);
     out.push([s, s+v.m+PREP]);
@@ -1006,7 +1081,11 @@ function renderAdmin(){
     + '<div><b>'+todayLive.length+'</b><span>오늘 예약</span></div>'
     + '<div><b>'+waiting.length+'</b><span>입금 대기</span></div>';
 
-  var list=all.slice().sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);});
+  var list=all.slice().sort(function(a,b){
+    var ka=(isYMD(a.date)?'0_'+a.date:'1_'+(a.createdAtStr||''))+'_'+(a.time||'');
+    var kb=(isYMD(b.date)?'0_'+b.date:'1_'+(b.createdAtStr||''))+'_'+(b.time||'');
+    return kb.localeCompare(ka);
+  });
   if(!list.length){
     $('adminList').innerHTML='<p class="empty">아직 접수된 예약이 없어요.<br>고객 예약 화면에서 신청하면 여기에 쌓여요.</p>';
   }else{
@@ -1015,13 +1094,18 @@ function renderAdmin(){
   renderBlockGrid();
 }
 function adminCard(b){
-  var v=SV[b.svc]||{n:'관리',m:''};
-  var pill={pending:'입금 대기', paid:'입금 확인', confirmed:'예약 확정', canceled:'취소', expired:'만료'}[b.status]||b.status;
+  var v=SV[b.svc]||{n:(b.svcText||'관리'),m:''};
+  var pill={pending:'입금/확인 대기', paid:'입금 확인', confirmed:'예약 확정', canceled:'취소', expired:'만료'}[b.status]||b.status;
   var tone={pending:'wait', paid:'paid', confirmed:'ok', canceled:'dim', expired:'dim'}[b.status]||'dim';
+  var whenTxt=isYMD(b.date)?(korDate(b.date)+' '+hm(b.time)):(esc(b.date||'날짜 미정')+(b.time&&b.date.indexOf(b.time)<0?' · '+esc(b.time):''));
+  var svcTxt=b.svcText?esc(b.svcText):(v.n+(v.m?' '+v.m+'분':''));
+  var kindTxt=KIND_LABEL[b.kind]||b.kindText||'';
+  var priceTxt=b.kind==='pass'?'회차 차감':(b.priceText?esc(b.priceText):won(b.price));
+  var sexTxt=b.sex==='여'?'여성':(b.sex==='남'?'남성':'미입력');
   var h='<article class="bk">'
-      + '<div class="bk-top"><b>'+korDate(b.date)+' '+hm(b.time)+'</b><span class="pill '+tone+'">'+pill+'</span></div>'
-      + '<div class="bk-mid"><em>'+v.n+' '+(v.m||'')+'분</em><span>·</span><span>'+(KIND_LABEL[b.kind]||'')+'</span><span>·</span><span>'+(b.kind==='pass'?'회차 차감':won(b.price))+'</span></div>'
-      + '<div class="bk-who">'+esc(b.name)+' · '+(b.sex==='여'?'여성':'남성')+' · '+esc(b.phone)+'</div>';
+      + '<div class="bk-top"><b>'+whenTxt+'</b><span class="pill '+tone+'">'+pill+'</span></div>'
+      + '<div class="bk-mid"><em>'+svcTxt+'</em><span>·</span><span>'+esc(kindTxt)+'</span><span>·</span><span>'+priceTxt+'</span></div>'
+      + '<div class="bk-who">'+esc(b.name)+' · '+sexTxt+' · '+esc(b.phone)+'</div>';
   if(b.form==='fail') h+='<div class="bk-memo" style="color:var(--bad)">⚠ 구글 폼 전송이 확인되지 않았어요. 접수 내용은 이 화면에 그대로 있어요.</div>';
   if(b.memo) h+='<div class="bk-memo">“'+esc(b.memo)+'”</div>';
   var acts='';
@@ -1083,6 +1167,7 @@ function setTab(next){
   if(tab==='admin'){
     $('pgTitle').textContent='예약 관리';
     renderAdmin();
+    fetchRemoteBookings(function(){ if(tab==='admin') renderAdmin(); });
   }else{
     $('pgTitle').textContent=$('done').hidden?'예약 신청':'예약 신청 완료';
     if(kind) refresh();
@@ -1233,9 +1318,9 @@ document.addEventListener('click', function(e){
   el=e.target.closest('[data-ok]');
   if(el){
     var id=el.dataset.ok;
-    var arr=readBookings();
-    arr.forEach(function(b){ if(b.id===id) b.status='confirmed'; });
-    writeBookings(arr);
+    var arr=readBookings(), hit=false;
+    arr.forEach(function(b){ if(b.id===id){ b.status='confirmed'; hit=true; } });
+    if(hit) writeBookings(arr); else setRemoteStatus(id,'confirmed');
     renderAdmin(); refresh(); toast('예약을 확정했어요');
     return;
   }
@@ -1244,9 +1329,9 @@ document.addEventListener('click', function(e){
   if(el){
     if(!confirm('이 예약을 취소할까요? 고객 예약 화면에서 그 시간이 다시 열려요.')) return;
     var id2=el.dataset.cancel;
-    var arr2=readBookings();
-    arr2.forEach(function(b){ if(b.id===id2){b.status='canceled'; b.canceledAt=Date.now();} });
-    writeBookings(arr2);
+    var arr2=readBookings(), hit2=false;
+    arr2.forEach(function(b){ if(b.id===id2){b.status='canceled'; b.canceledAt=Date.now(); hit2=true;} });
+    if(hit2) writeBookings(arr2); else setRemoteStatus(id2,'canceled');
     renderAdmin(); refresh(); toast('예약을 취소했어요');
     return;
   }
@@ -1254,7 +1339,9 @@ document.addEventListener('click', function(e){
   el=e.target.closest('[data-del]');
   if(el){
     var id3=el.dataset.del;
-    writeBookings(readBookings().filter(function(b){return b.id!==id3;}));
+    var arr3=readBookings();
+    var next3=arr3.filter(function(b){return b.id!==id3;});
+    if(next3.length!==arr3.length) writeBookings(next3); else setRemoteStatus(id3,'deleted');
     renderAdmin(); toast('기록을 삭제했어요');
     return;
   }
@@ -1348,6 +1435,7 @@ renderCalendar();
 renderSlots();
 renderSummary();
 renderAdmin();
+fetchRemoteBookings(function(){ refresh(); if(tab==='admin') renderAdmin(); });
 
 })();
 </script>
