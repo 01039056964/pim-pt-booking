@@ -238,7 +238,7 @@ button.submit[disabled]{opacity:.6}
       <div class="field">
         <label for="date">희망 날짜 <span class="req">*</span></label>
         <input type="date" id="date" name="date">
-        <p class="tiny">당일 체험은 마감 · 내일 이후 날짜부터 신청 가능</p>
+        <p class="tiny" id="dateNote">당일 및 매주 화·목요일 체험은 마감 · 그 외 내일 이후 날짜 신청 가능</p>
       </div>
       <div class="field">
         <label for="when">희망 시간 <span class="req">*</span></label>
@@ -345,16 +345,62 @@ button.submit[disabled]{opacity:.6}
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
   var dateEl = document.getElementById('date');
+  var whenEl = document.getElementById('when');
+  var dateNoteEl = document.getElementById('dateNote');
+  function formatYMD(d){
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function isClosedDay(ymd){
+    if(!ymd) return false;
+    var p = ymd.split('-');
+    if(p.length !== 3) return false;
+    var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+    var day = d.getDay();
+    return day === 2 || day === 4;
+  }
   function tomorrowYMD(){
     var d = new Date();
     d.setDate(d.getDate() + 1);
-    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    return formatYMD(d);
+  }
+  function firstOpenYMD(){
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    while(d.getDay() === 2 || d.getDay() === 4){
+      d.setDate(d.getDate() + 1);
+    }
+    return formatYMD(d);
+  }
+  function syncClosedDay(){
+    var closed = isClosedDay(dateEl.value);
+    var firstOpt = whenEl.options[0];
+    if(closed){
+      whenEl.value = '';
+      whenEl.disabled = true;
+      if(firstOpt) firstOpt.textContent = '선택하신 화·목요일은 모든 시간 예약이 마감되었습니다';
+      if(dateNoteEl){
+        dateNoteEl.textContent = '매주 화·목요일은 모든 시간 예약이 완료되어 다른 요일을 선택해 주세요.';
+        dateNoteEl.style.color = '#ef4444';
+      }
+    }else{
+      whenEl.disabled = false;
+      if(firstOpt) firstOpt.textContent = '시간을 선택해 주세요';
+      if(dateNoteEl){
+        dateNoteEl.textContent = '당일 및 매주 화·목요일 체험은 마감 · 그 외 내일 이후 날짜 신청 가능';
+        dateNoteEl.style.color = '';
+      }
+    }
   }
   function initDate(){
     var t = tomorrowYMD();
     dateEl.min = t;
-    if(!dateEl.value || dateEl.value < t) dateEl.value = t;
+    if(!dateEl.value || dateEl.value < t || isClosedDay(dateEl.value)){
+      dateEl.value = firstOpenYMD();
+    }
+    syncClosedDay();
   }
+  dateEl.addEventListener('change', syncClosedDay);
+  dateEl.addEventListener('input', syncClosedDay);
   initDate();
 
   function sendToForm(s){
@@ -408,10 +454,11 @@ button.submit[disabled]{opacity:.6}
     var agree = document.getElementById('agree').checked;
     var dateVal = dateEl.value;
     var timeVal = document.getElementById('when').value;
-    if(!name || phone.replace(/\D/g,'').length < 9 || !dateVal || dateVal < dateEl.min || !timeVal || !agree){
+    if(!name || phone.replace(/\D/g,'').length < 9 || !dateVal || dateVal < dateEl.min || isClosedDay(dateVal) || !timeVal || !agree){
       err.style.display = 'block';
       if(!dateVal) err.textContent = '희망 날짜를 선택해 주세요.';
       else if(dateVal < dateEl.min) err.textContent = '당일 체험은 마감되었습니다. 내일 이후 날짜를 선택해 주세요.';
+      else if(isClosedDay(dateVal)) err.textContent = '매주 화·목요일은 모든 시간 예약이 마감되었습니다. 다른 요일을 선택해 주세요.';
       else if(!timeVal) err.textContent = '희망 시간을 선택해 주세요.';
       else if(!agree) err.textContent = '동의 체크를 해 주세요.';
       else err.textContent = '이름과 연락처를 확인해 주세요.';
