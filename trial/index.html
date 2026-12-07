@@ -289,15 +289,13 @@ button.submit[disabled]{opacity:.6}
 
     <div class="done" id="done">
       <div class="mark">✓</div>
-      <h3 id="doneTitle">마지막 한 단계만 남았어요</h3>
-      <p id="doneMsg">문자 앱이 자동으로 열리고 신청 내용이 채워집니다.<br>그대로 <b>전송</b>만 눌러 주시면 대표가 바로 확인합니다.</p>
+      <h3 id="doneTitle">체험 예약이 접수되었어요</h3>
+      <p id="doneMsg">신청 내용이 바로 전달되었습니다.<br>확인 후 <b>010-3905-6964</b>에서 연락드릴게요.</p>
       <div class="summary" id="summary"></div>
       <div class="btns">
-        <a class="btn primary" id="smsBtn" href="sms:01039056964">문자로 예약 신청하기</a>
         <a class="btn ghost" href="tel:01039056964">010-3905-6964 로 전화</a>
         <button class="btn ghost" type="button" id="again">다시 신청하기</button>
       </div>
-      <div class="copyline"><button type="button" id="copyBtn">문자 앱이 안 열리면 신청 내용 복사하기</button></div>
     </div>
   </section>
 
@@ -441,20 +439,10 @@ button.submit[disabled]{opacity:.6}
       '<div><span>불편한 부위</span><span>'+esc(s.area)+'</span></div>'+
       (s.memo ? '<div><span>메모</span><span>'+esc(s.memo)+'</span></div>' : '');
 
-    lastText = smsText(s);
-    var smsBtn = document.getElementById('smsBtn');
-    smsBtn.setAttribute('href', smsHref(lastText));
-    smsBtn.textContent = '문자로 예약 신청하기 (' + OWNER_PRETTY + ')';
-
     form.style.display = 'none';
     var done = document.getElementById('done');
     done.style.display = 'block';
     done.scrollIntoView({behavior:'smooth', block:'center'});
-
-    // 신청 즉시 문자 앱으로 넘겨 대표에게 바로 발송되게 한다 (전송 버튼만 누르면 됨)
-    setTimeout(function(){
-      try{ window.location.href = smsHref(lastText); }catch(e){}
-    }, 350);
   });
 
   document.getElementById('again').addEventListener('click', function(){
@@ -465,21 +453,6 @@ button.submit[disabled]{opacity:.6}
     document.getElementById('done').style.display = 'none';
     form.style.display = 'block';
     document.getElementById('name').focus();
-  });
-
-  document.getElementById('copyBtn').addEventListener('click', function(){
-    var btn = this;
-    function ok(){ btn.textContent = '복사했어요. 문자 앱에 붙여넣어 주세요.'; }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(lastText).then(ok, function(){ fallback(); });
-    } else { fallback(); }
-    function fallback(){
-      var ta = document.createElement('textarea');
-      ta.value = lastText; ta.style.position='fixed'; ta.style.opacity='0';
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); ok(); }catch(e){ btn.textContent = '복사가 안 되면 ' + OWNER_PRETTY + '로 문자 주세요.'; }
-      document.body.removeChild(ta);
-    }
   });
 })();
 </script>
