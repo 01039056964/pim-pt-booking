@@ -702,6 +702,9 @@ function timesFor(ds){
 }
 function isToday(ds){return ds===ymd(new Date());}
 function isWeekend(ds){var w=parseYmd(ds).getDay();return w===0||w===6;}
+var CLOSED_DATES={'2026-12-14':1,'2026-12-15':1};
+var CLOSED_SLOTS={'2026-12-16':['06:00','07:00','08:00']};
+function isClosedDate(ds){return !!CLOSED_DATES[ds];}
 function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes();}
 function busyIntervals(ds){
   var out=[];
@@ -715,13 +718,17 @@ function busyIntervals(ds){
     var s=toMin(t);
     out.push([s, s+60]);
   });
+  (CLOSED_SLOTS[ds]||[]).forEach(function(t){
+    var s=toMin(t);
+    out.push([s, s+60]);
+  });
   return out;
 }
 /**
  * 'ok' | 'past'(지난 시간·당일 마감) | 'short'(영업시간 내 연속 확보 불가) | 'full'(이미 예약·마감)
  */
 function startState(ds,t,dur){
-  if(isWeekend(ds)) return 'full';
+  if(isWeekend(ds) || isClosedDate(ds)) return 'full';
   var list=timesFor(ds);
   var i=list.indexOf(t);
   if(i<0) return 'past';
@@ -735,7 +742,7 @@ function startState(ds,t,dur){
   return 'ok';
 }
 function freeCount(ds,dur){
-  if(isWeekend(ds)) return 0;
+  if(isWeekend(ds) || isClosedDate(ds)) return 0;
   return timesFor(ds).filter(function(t){return startState(ds,t,dur)==='ok';}).length;
 }
 function priceOf(k){
