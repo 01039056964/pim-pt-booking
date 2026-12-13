@@ -396,7 +396,7 @@ textarea.inp{resize:vertical;min-height:52px}
         <section class="sec">
           <h2 class="sec-h"><small>Notice</small><span>예약 전 꼭 읽어 주세요</span></h2>
           <div class="panel"><div class="notice" id="notice"></div></div>
-          <label class="chk"><input type="checkbox" id="ag1"><span>위 선입금·취소·환불 안내를 확인했어요 <b>(필수)</b></span></label>
+          <label class="chk"><input type="checkbox" id="ag1"><span>위 선입금·오셔서 결제(현장 결제)·취소·환불 안내를 확인했어요 <b>(필수)</b></span></label>
           <label class="chk"><input type="checkbox" id="ag2"><span>예약 안내를 위한 이름·성별·연락처 수집·이용에 동의해요 <b>(필수)</b></span></label>
           <div class="sum" id="sumBox" hidden></div>
           <p class="err" id="err" role="alert"></p>
@@ -499,22 +499,22 @@ var BANK_HOLDER='헬스업';
 var DEF={shop:'PIM PT', addr:'창원시 마산합포구 교방동 511, 1층 108호', phone:'010-3905-6964', last:22};
 
 var NOTICE_TEXT=[
-'🔸 선입금 후 예약이 확정돼요',
-'신청 후 1시간 이내 입금해 주세요. (입금자명: 예약자 성함)',
-'관리 금액을 예약금으로 받고 있어요.',
-'입금 계좌: '+BANK_NO+' (예금주: '+BANK_HOLDER+')',
+'🔸 결제 안내 (선입금 또는 오셔서 결제)',
+'· 선입금 시: 신청 후 1시간 이내 입금해 주세요. (입금자명: 예약자 성함)',
+'  입금 계좌: '+BANK_NO+' (예금주: '+BANK_HOLDER+')',
+'· 오셔서 결제(현장 결제)도 가능해요.',
 '',
 '🔸 꼭 읽어 주세요',
 '· 당일 취소는 어려워요.',
 '· 일정 변경은 예약 2시간 전까지 연락 주세요. ('+DEF.phone+')',
-'· 연락 없이 10분 지나면 자동 취소되고 예약금은 돌려드리지 않아요.',
+'· 연락 없이 10분 지나면 자동 취소되고 선입금 예약금은 돌려드리지 않아요.',
 '· 늦으시면 정해진 시간 안에서 관리 시간이 줄어들 수 있어요.',
 '  (10분 이상 늦으시면 미리 연락 주세요 '+DEF.phone+')',
 '',
 '❗ 예약금 환불 기준 (소비자분쟁해결기준)',
 '7일 전 100% · 3일 전 90% · 2일 전 50% · 1일 전 20% · 당일 환불 불가',
 '',
-'신청 후 입금하시면 위 내용에 동의하신 것으로 볼게요.'
+'예약을 신청하시면 위 내용에 동의하신 것으로 볼게요.'
 ].join('\n');
 
 var SV={
@@ -922,7 +922,7 @@ function validate(){
   if(!$('nm').value.trim()) miss.push('성함');
   if(!sex) miss.push('성별');
   if($('ph').value.replace(/\D/g,'').length<10) miss.push('연락처');
-  if(!$('ag1').checked) miss.push('선입금·취소·환불 안내 확인');
+  if(!$('ag1').checked) miss.push('결제·취소·환불 안내 확인');
   if(!$('ag2').checked) miss.push('개인정보 수집·이용 동의');
   return miss;
 }
