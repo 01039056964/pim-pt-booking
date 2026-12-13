@@ -1247,7 +1247,7 @@ function renderLocation(){
   var shop=SET.shop||'PIM PT';
   $('shopName').textContent=shop;
   $('locName').textContent=shop;
-  document.title='예약 신청 · '+shop;
+  /* 문서 제목은 head의 SEO <title>을 그대로 유지한다(검색 노출용). */
 
   var addr=$('locAddr');
   if(SET.addr){
